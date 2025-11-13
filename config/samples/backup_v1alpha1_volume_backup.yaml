@@ -1,0 +1,37 @@
+apiVersion: backup.karanjakinyanjui.github.io/v1alpha1
+kind: BackupConfig
+metadata:
+  name: volume-backup
+  namespace: default
+spec:
+  # Schedule: Every 6 hours
+  schedule: "0 */6 * * *"
+
+  # Backup target: Persistent Volume
+  target:
+    type: volume
+    volume:
+      claimName: app-data-pvc
+      includePaths:
+        - /data/important
+        - /data/configs
+      excludePaths:
+        - /data/temp
+        - /data/cache
+
+  # Storage: Google Cloud Storage
+  storage:
+    provider: gcs
+    bucket: my-gcs-backup-bucket
+    prefix: volumes/app-data
+    credentialsSecret: gcs-credentials
+
+  # Retention: Keep last 14 backups
+  retentionPolicy:
+    keepLast: 14
+
+  resources:
+    cpuRequest: "100m"
+    memoryRequest: "128Mi"
+    cpuLimit: "500m"
+    memoryLimit: "512Mi"
