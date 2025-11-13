@@ -1,0 +1,46 @@
+apiVersion: backup.karanjakinyanjui.github.io/v1alpha1
+kind: BackupConfig
+metadata:
+  name: postgres-backup
+  namespace: default
+spec:
+  # Schedule: Daily at 2 AM
+  schedule: "0 2 * * *"
+
+  # Backup target: PostgreSQL database
+  target:
+    type: database
+    database:
+      engine: postgres
+      host: postgres.default.svc.cluster.local
+      port: 5432
+      databaseName: production_db
+      credentialsSecret: postgres-credentials
+      parameters:
+        format: custom
+        compress: "9"
+
+  # Storage: AWS S3
+  storage:
+    provider: s3
+    bucket: my-backup-bucket
+    prefix: postgres/production
+    region: us-east-1
+    credentialsSecret: aws-s3-credentials
+
+  # Retention: Keep last 7 backups, weekly for 4 weeks, monthly for 6 months
+  retentionPolicy:
+    keepLast: 7
+    keepDays: 30
+    keepWeekly: 4
+    keepMonthly: 6
+
+  # Resource limits for backup jobs
+  resources:
+    cpuRequest: "200m"
+    memoryRequest: "256Mi"
+    cpuLimit: "1000m"
+    memoryLimit: "1Gi"
+
+  # Set to true to temporarily pause backups
+  paused: false
